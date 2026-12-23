@@ -197,8 +197,17 @@ aside .box{position:sticky;top:150px}
 .sgunit .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sgcard{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);border-bottom-width:5px;background:var(--chip);text-align:left;font-weight:900;font-size:17px}
 .sgcard svg{width:30px;height:30px;color:var(--c);flex:none}.sgcard small{display:block;font-size:12px;color:var(--soft);font-weight:800}
-#singp{position:fixed;top:0;right:0;bottom:0;left:0;z-index:55;background:var(--bg);display:none;flex-direction:column}#singp.on{display:flex}
-.sgtop{display:flex;align-items:center;gap:10px;padding:10px 14px;margin-top:env(safe-area-inset-top,0px);max-width:820px;width:100%;margin-left:auto;margin-right:auto}
+#singp{position:fixed;top:0;right:0;bottom:0;left:0;z-index:55;background:var(--bg);display:none;flex-direction:column;isolation:isolate}
+.sgbg{position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;background-size:cover;background-position:center 75%;opacity:.55}
+.sgbg::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(light-dark(rgba(227,244,255,.55),rgba(13,35,64,.72)),light-dark(rgba(227,244,255,.8),rgba(13,35,64,.85)))}
+.sgth{width:84px;height:64px;border-radius:12px;object-fit:cover;flex:none;border:2px solid var(--line)}
+.sgscene{max-width:720px;margin:0 auto 10px;height:min(26vh,260px);border-radius:22px;background-size:cover;background-position:center 35%;border:4px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.12)}
+.sgpics{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;max-width:720px;margin:0 auto 12px}
+.sgpics button{width:76px;height:76px;border-radius:18px;background:var(--card);border:2px solid var(--line);border-bottom-width:5px;padding:6px;position:relative}
+.sgpics button .pic{width:100%;height:100%}
+.sgpics button.hit{animation:pop .45s;border-color:var(--sun)}
+.lyr{background:light-dark(rgba(255,255,255,.78),rgba(23,54,93,.8));border-radius:22px;padding:10px 8px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}#singp.on{display:flex}
+.sgtop{position:relative;display:flex;align-items:center;gap:10px;padding:10px 14px;margin-top:env(safe-area-inset-top,0px);max-width:820px;width:100%;margin-left:auto;margin-right:auto}
 .sgtt{font-weight:900;font-size:19px}
 .sgtabs{display:flex;gap:8px;justify-content:center;padding:0 14px 6px}.sgtabs button{min-height:44px;padding:0 20px;border-radius:999px;font-weight:900;border:2px solid var(--line);background:var(--card)}.sgtabs button[aria-selected=true]{background:var(--c,#2b9bf4);color:#fff;border-color:transparent}
 .sgbody{flex:1;overflow-y:auto;padding:10px max(18px,env(safe-area-inset-left,0px)) 30px;-webkit-overflow-scrolling:touch}
@@ -290,6 +299,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px 16px 40px
 .nogap .hint>*+*{margin-left:6px}
 .nogap .sgunit h2>*+*{margin-left:8px}
 .nogap .sgcard>*+*{margin-left:10px}
+.nogap .sgpics>*{margin:5px}
 .nogap .sgtop>*+*{margin-left:10px}
 .nogap .sgtabs>*+*{margin-left:8px}
 .nogap .sgctl>*+*{margin-left:22px}
@@ -384,8 +394,8 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px 16px 40px
  </div></div>
 </section>
 
-<section id="singp" aria-live="polite"><div class="sgtop"><button class="ibtn" id="sgx" aria-label="Đóng"><svg><use href="#i-x"/></svg></button><div class="sgtt" id="sgtt"></div></div>
-<div class="sgtabs" id="sgtabs"></div><div class="sgbody" id="sgbody"><div class="lyr w" id="lyr"></div></div>
+<section id="singp" aria-live="polite"><div class="sgbg" id="sgbg"></div><div class="sgtop"><button class="ibtn" id="sgx" aria-label="Đóng"><svg><use href="#i-x"/></svg></button><div class="sgtt" id="sgtt"></div></div>
+<div class="sgtabs" id="sgtabs"></div><div class="sgbody" id="sgbody"><div class="sgscene" id="sgscene"></div><div class="sgpics" id="sgpics"></div><div class="lyr w" id="lyr"></div></div>
 <div class="sgctl"><button class="sgb" id="sgre" aria-label="Hát lại từ đầu"><svg><use href="#i-redo"/></svg></button><button class="sgplay" id="sgplay" aria-label="Phát"><svg><use href="#i-play"/></svg></button><button class="sgb" id="sgslow" aria-label="Chậm"><svg><use href="#i-snail"/></svg></button></div></section>
 <div class="dlg" id="dlg"><div class="in" id="dlgIn"></div></div>
 
@@ -1097,7 +1107,7 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px 16px 40px
     L.queue = [];
     L.finished = true;
   }, renderSingList2 = function() {
-    $("singl").innerHTML = UNITS.filter((u) => SING[u.n]).map((u) => '<div class="sgunit" id="sing-u'.concat(u.n, '" style="--c:').concat(u.c, '"><h2><i style="background:').concat(u.c, '"></i>Unit ').concat(u.n, '</h2><div class="row">\n  ').concat(["chant", "song"].filter((k) => SING[u.n][k]).map((k) => '<button class="sgcard" data-sing="'.concat(u.n, '" data-k="').concat(k, '"><svg><use href="#n-sing"/></svg><div>').concat(k === "chant" ? "Listen and chant" : "Let's sing!", "<small>").concat(esc(SING[u.n][k].lines[0].map((w) => w[0]).join(" ")), "</small></div></button>")).join(""), "</div></div>")).join("");
+    $("singl").innerHTML = UNITS.filter((u) => SING[u.n]).map((u) => '<div class="sgunit" id="sing-u'.concat(u.n, '" style="--c:').concat(u.c, '"><h2><i style="background:').concat(u.c, '"></i>Unit ').concat(u.n, '</h2><div class="row">\n  ').concat(["chant", "song"].filter((k) => SING[u.n][k]).map((k) => '<button class="sgcard" data-sing="'.concat(u.n, '" data-k="').concat(k, '"><img class="sgth" src="bg/u').concat(u.n, "-").concat(k, '.jpg" alt="" loading="lazy"><div>').concat(k === "chant" ? "Listen and chant" : "Let's sing!", "<small>").concat(esc(SING[u.n][k].lines[0].map((w) => w[0]).join(" ")), "</small></div></button>")).join(""), "</div></div>")).join("");
   }, openSing2 = function(n, k, nodeId2) {
     const u = UNITS[n - 1];
     SG = { n, k, nodeId: nodeId2, raf: 0, slow: false, done: false };
@@ -1105,12 +1115,15 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px 16px 40px
     $("singp").classList.add("on");
     document.body.style.overflow = "hidden";
     $("sgtt").textContent = "Unit " + n + " \xB7 H\xE1t c\xF9ng M\xE2y";
+    $("sgbg").style.backgroundImage = 'url("bg/u'.concat(n, '.jpg")');
+    $("sgpics").innerHTML = u.w.map((w) => '<button data-pw="'.concat(esc(w), '" aria-label="').concat(esc(w), '">').concat(pic(w), "</button>")).join("");
     $("sgtabs").innerHTML = ["chant", "song"].filter((x) => SING[n][x]).map((x) => '<button data-sk="'.concat(x, '" aria-selected="').concat(x === k, '">').concat(x === "chant" ? "Chant" : "Song", "</button>")).join("");
     loadSing2(k);
   }, loadSing2 = function(k) {
     const d = SING[SG.n][k];
     SG.k = k;
     SG.d = d;
+    $("sgscene").style.backgroundImage = 'url("bg/u'.concat(SG.n, "-").concat(k, '.jpg")');
     [...$("sgtabs").children].forEach((b) => b.setAttribute("aria-selected", b.dataset.sk === k));
     let wi = 0;
     $("lyr").innerHTML = d.lines.map((ln, li) => '<div class="ln'.concat(d.gaps && d.gaps.includes(li) ? " gap" : "", '" data-t="').concat(ln[0][1], '">').concat(ln.map((w) => '<span class="wd" data-i="'.concat(wi++, '">').concat(esc(w[0]), "</span>")).join(" "), "</div>")).join("");
@@ -1145,6 +1158,18 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px 16px 40px
         s.classList.toggle("past", j < i);
         s.classList.toggle("now", j === i && t < SG.words[j][2] + 0.35);
       });
+      if (i >= 0) {
+        const wd = norm1(SG.words[i][0]);
+        const pb = [...$("sgpics").children].find((b) => {
+          const p = norm1(b.dataset.pw);
+          return p === wd || p + "s" === wd || wd + "s" === p || p.includes(" ") && p.split(" ")[0] === wd;
+        });
+        if (pb) {
+          pb.classList.remove("hit");
+          void pb.offsetWidth;
+          pb.classList.add("hit");
+        }
+      }
       const ln = i >= 0 ? SG.spans[i].parentElement : null;
       SG.lines.forEach((l) => l.classList.toggle("on", l === ln));
       if (ln) {
@@ -1833,6 +1858,20 @@ footer{text-align:center;color:var(--soft);font-size:13px;padding:20px 16px 40px
     if (r) result2(r);
   };
   let SG = null;
+  const norm1 = (t) => String(t).toLowerCase().replace(/[^a-z ]/g, "");
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pw]");
+    if (!b || !SG) return;
+    if (!VEL.paused) {
+      VEL.pause();
+      setPlayIcon2(false);
+    }
+    const w = b.dataset.pw;
+    hasFx2(w) ? sayFx2(w) : say2(w);
+    b.classList.remove("hit");
+    void b.offsetWidth;
+    b.classList.add("hit");
+  });
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-sing]");
     if (b) {
